@@ -260,7 +260,7 @@
     <string name="label_recommended">Recommended</string>
     <string name="label_system">System</string>
     <string name="learn_more">Learn More</string>
-    <string name="learn_more_desc">Documentation, source code, changelog and AZenith internals. Learn how features work and how to customize safely.</string>
+    <string name="learn_more_desc">Documentation, source code, changelog and ArcZenith internals. Learn how features work and how to customize safely.</string>
     <string name="lets_go">Let\'s Go</string>
     <string name="master_switch">AZenith Service</string>
     <string name="master_switch_desc">Enabling this allows the performance profile to be triggered</string>

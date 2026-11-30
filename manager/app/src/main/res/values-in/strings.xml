@@ -166,7 +166,7 @@
     <string name="label_recommended">Direkomendasikan</string>
     <string name="label_system">Sistem</string>
     <string name="learn_more">Pelajari lebih lanjut</string>
-    <string name="learn_more_desc">Dokumentasi, kode sumber, log perubahan, dan penjelasan prinsip dasar AZenith, untuk memahami cara implementasi fitur dan metode kustomisasi yang aman</string>
+    <string name="learn_more_desc">Dokumentasi, kode sumber, log perubahan, dan penjelasan prinsip dasar ArcZenith, untuk memahami cara implementasi fitur dan metode kustomisasi yang aman</string>
     <string name="lets_go">Mulai</string>
     <string name="master_switch">Saklar utama</string>
     <string name="master_switch_desc">Setelah diaktifkan, aplikasi dapat memicu profil performa</string>

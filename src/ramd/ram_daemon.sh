@@ -741,7 +741,7 @@ $_n
         session_tick
         if [ "$HEAT" = 2 ] && [ $((now - heat_note)) -ge 900 ]; then
             heat_note=$now; log "HEAT hot while gaming: $((BT / 10)).$((BT % 10))C"
-            [ -f "$D/no_heat_notify" ] || { notify azenith "$(heat_msg "$((BT / 10))")" "AZenith" >/dev/null 2>&1 & }
+            [ -f "$D/no_heat_notify" ] || { notify azenith "$(heat_msg "$((BT / 10))")" "ArcZenith" >/dev/null 2>&1 & }
         fi
     fi
 
