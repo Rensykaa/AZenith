@@ -53,7 +53,7 @@ import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Immutable
@@ -221,7 +221,7 @@ private fun AZenithSheet(
     }
     val isBlurEnabled = settingsPrefs.getBoolean("expressive_blur_ui", false)
     val hazeState = LocalAppHazeState.current
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val currentOnDismiss by rememberUpdatedState(onDismiss)
 
     // Hides the sheet with an animation, then calls the caller's onDismiss and the
@@ -260,7 +260,12 @@ private fun AZenithSheet(
         // races the dialog teardown and can leave the app window non-interactive.
         onDismissRequest = currentOnDismiss,
         sheetState = sheetState,
-        containerColor = Color.Transparent,
+        // Paint the sheet base on ModalBottomSheet's own Surface instead of
+        // Color.Transparent so Material 3's expressive spring overshoot on open
+        // fills the bottom extension seamlessly instead of revealing a gap.
+        // When blur is enabled, HazeInput.Backdrop draws over the content
+        // Column on top of this base.
+        containerColor = sheetSurface.base,
         scrimColor = if (scheme.surfaceContainerLowest == Color.Black) Color.Black.copy(alpha = 0.5f) else scheme.scrim.copy(alpha = 0.32f),
         shape = shape,
         dragHandle = null,
@@ -445,18 +450,16 @@ private fun Modifier.sheetSurface(
 ): Modifier {
     val base = surface.base
 
-    return this
-        .background(base)
-        .then(
-            if (isBlurEnabled && hazeState != null) {
-                Modifier.hazeBlur(
-                    input = HazeInput.Backdrop(hazeState),
-                    style = HazeBlurStyle.Material3(
-                        containerColor = base.copy(alpha = 0.35f).accentTint(ACCENT_TINT_BLUR)
-                    ) { blurRadius(24.dp) }
-                )
-            } else Modifier
+    return if (isBlurEnabled && hazeState != null) {
+        this.hazeBlur(
+            input = HazeInput.Backdrop(hazeState),
+            style = HazeBlurStyle.Material3(
+                containerColor = base.copy(alpha = 0.35f).accentTint(ACCENT_TINT_BLUR)
+            ) { blurRadius(24.dp) }
         )
+    } else {
+        this
+    }
 }
 
 /**
