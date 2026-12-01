@@ -7,7 +7,7 @@
     <string name="all_set">Бүх зүйл бэлэн, та одоо AZenith-ийг ашиглаж болно</string>
     <string name="allow_verbose_log">Дэлгэрэнгүй бүртгэл гаргах (демон)</string>
     <string name="android_version">Android хувилбар</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">ArcZenith</string>
     <string name="app_name_settings">Програмын нэр</string>
     <string name="app_priority">Програмын тэргүүлэх чиглэл</string>
     <string name="app_priority_control">Програмын тэргүүлэх чиглэлийн хяналт</string>

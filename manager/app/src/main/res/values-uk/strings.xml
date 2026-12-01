@@ -7,7 +7,7 @@
     <string name="all_set">Усе готово, тепер ви можете використовувати AZenith</string>
     <string name="allow_verbose_log">Докладні логи демона</string>
     <string name="android_version">Версія Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">ArcZenith</string>
     <string name="app_name_settings">Назва застосунку</string>
     <string name="app_priority">Пріоритет застосунку</string>
     <string name="app_priority_control">Контроль пріоритету застосунку</string>

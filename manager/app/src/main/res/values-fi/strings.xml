@@ -7,7 +7,7 @@
     <string name="all_set">Kaikki on valmis, voit nyt käyttää AZenithia</string>
     <string name="allow_verbose_log">Taustaprosessin yksityiskohtainen lokitus</string>
     <string name="android_version">Android-versio</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">ArcZenith</string>
     <string name="app_name_settings">Sovelluksen nimi</string>
     <string name="app_priority">Sovelluksen prioriteetti</string>
     <string name="app_priority_control">Sovelluksen prioriteetin hallinta</string>

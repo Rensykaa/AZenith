@@ -7,7 +7,7 @@
     <string name="all_set">អ្វីៗគ្រប់យ៉ាងរួចរាល់ អ្នកអាចប្រើ AZenith ឥឡូវនេះ</string>
     <string name="allow_verbose_log">អនុញ្ញាតឲ្យដំណើរការ Daemon ចេញកំណត់ហេតុលម្អិត</string>
     <string name="android_version">កំណែ Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">ArcZenith</string>
     <string name="app_name_settings">ឈ្មោះកម្មវិធី</string>
     <string name="app_priority">អាទិភាពកម្មវិធី</string>
     <string name="app_priority_control">ការគ្រប់គ្រងអាទិភាពកម្មវិធី</string>

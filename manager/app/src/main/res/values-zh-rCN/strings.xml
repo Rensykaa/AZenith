@@ -7,7 +7,7 @@
     <string name="all_set">一切就绪，您现在可以使用 AZenith 了</string>
     <string name="allow_verbose_log">守护进程输出详细日志</string>
     <string name="android_version">Android 版本</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">ArcZenith</string>
     <string name="app_name_settings">应用名称</string>
     <string name="app_priority">应用优先级</string>
     <string name="app_priority_control">应用优先级控制</string>

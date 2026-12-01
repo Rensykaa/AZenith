@@ -7,7 +7,7 @@
     <string name="all_set">Ամեն ինչ պատրաստ է, այժմ կարող եք օգտագործել AZenith-ը</string>
     <string name="allow_verbose_log">Դեամոնի մանրամասն լոգերի թողարկում</string>
     <string name="android_version">Android տարբերակ</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">ArcZenith</string>
     <string name="app_name_settings">Հավելվածի անուն</string>
     <string name="app_priority">Հավելվածի առաջնահերթություն</string>
     <string name="app_priority_control">Հավելվածի առաջնահերթությունների վերահսկում</string>

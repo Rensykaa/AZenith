@@ -7,7 +7,7 @@
     <string name="all_set">Handa na ang lahat, magagamit mo na ngayon ang AZenith</string>
     <string name="allow_verbose_log">Mag-output ng detalyadong log ang daemon</string>
     <string name="android_version">Bersyon ng Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">ArcZenith</string>
     <string name="app_name_settings">Pangalan ng app</string>
     <string name="app_priority">Prayoridad ng app</string>
     <string name="app_priority_control">Kontrol ng prayoridad ng app</string>

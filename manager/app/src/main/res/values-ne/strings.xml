@@ -7,7 +7,7 @@
     <string name="all_set">सबै तयार छ, अब तपाइँ AZenith प्रयोग गर्न सक्नुहुन्छ</string>
     <string name="allow_verbose_log">डेमन प्रक्रियाले विस्तृत लग आउटपुट गर्नुहोस्</string>
     <string name="android_version">Android संस्करण</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">ArcZenith</string>
     <string name="app_name_settings">एप नाम</string>
     <string name="app_priority">एप प्राथमिकता</string>
     <string name="app_priority_control">एप प्राथमिकता नियन्त्रण</string>

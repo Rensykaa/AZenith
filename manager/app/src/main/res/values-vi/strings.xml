@@ -7,7 +7,7 @@
     <string name="all_set">Mọi thứ đã sẵn sàng, bạn có thể sử dụng AZenith ngay bây giờ</string>
     <string name="allow_verbose_log">Daemon xuất log chi tiết</string>
     <string name="android_version">Phiên bản Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">ArcZenith</string>
     <string name="app_name_settings">Tên ứng dụng</string>
     <string name="app_priority">Ưu tiên ứng dụng</string>
     <string name="app_priority_control">Kiểm soát ưu tiên ứng dụng</string>

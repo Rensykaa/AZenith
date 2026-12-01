@@ -7,7 +7,7 @@
     <string name="all_set">Totul este pregătit, acum puteți utiliza AZenith</string>
     <string name="allow_verbose_log">Procesul daemon scoate jurnal detaliat</string>
     <string name="android_version">Versiune Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">ArcZenith</string>
     <string name="app_name_settings">Nume aplicație</string>
     <string name="app_priority">Prioritate aplicație</string>
     <string name="app_priority_control">Control prioritate aplicație</string>

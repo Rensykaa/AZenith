@@ -7,7 +7,7 @@
     <string name="all_set">Minden készen áll, most már használhatja az AZenith-et</string>
     <string name="allow_verbose_log">Részletes naplózás engedélyezése a démon számára</string>
     <string name="android_version">Android verzió</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">ArcZenith</string>
     <string name="app_name_settings">Alkalmazásnév</string>
     <string name="app_priority">Alkalmazásprioritás</string>
     <string name="app_priority_control">Alkalmazásprioritás szabályozása</string>
