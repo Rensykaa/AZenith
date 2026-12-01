@@ -236,7 +236,24 @@ pub fn migrate_props_to_json_once() {
     }
 
     // Delete all persist.sys.azenith* properties once config.json is in place
-    let mut to_delete: Vec<String> = collected.into_iter().map(|(n, _)| n).collect();
+    // Fork toggles still live as persist props (they are not in config.json): never delete them.
+    const FORK_KEEP_PROPS: [&str; 10] = [
+        "persist.sys.azenithconf.ramd",
+        "persist.sys.azenithconf.sysperf",
+        "persist.sys.azenithconf.telemetry",
+        "persist.sys.azenithconf.taskprofile",
+        "persist.sys.azenithconf.debloat",
+        "persist.sys.azenithconf.hdroff",
+        "persist.sys.azenithconf.hapticoff",
+        "persist.sys.azenithconf.screensaveroff",
+        "persist.sys.azenithconf.blescanoff",
+        "persist.sys.azenithconf.gearhead",
+    ];
+    let mut to_delete: Vec<String> = collected
+        .into_iter()
+        .map(|(n, _)| n)
+        .filter(|n| !FORK_KEEP_PROPS.contains(&n.as_str()))
+        .collect();
     for &legacy in LEGACY_STALE_PROPS.iter() {
         if get(legacy).is_some() && !to_delete.iter().any(|n| n == legacy) {
             to_delete.push(legacy.to_string());
