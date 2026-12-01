@@ -231,6 +231,13 @@ echo "- Extracting ramd..."
 unzip -o "$ZIPFILE" 'ramd/*' -d "$MODPATH" >&2
 [ -d "$MODPATH/ramd" ] && chmod +x "$MODPATH/ramd/"*.sh
 
+# Drop leftover test thresholds (HEAT_HOT <= 30) so heat notif does not spam at normal temps
+HC=/data/local/tmp/vixun/heat.cfg
+if [ -f "$HC" ]; then
+    _h=$(sed -n 's/^HEAT_HOT=//p' "$HC" | head -1)
+    case "$_h" in ''|*[!0-9]*) ;; *) [ "$_h" -le 30 ] && rm -f "$HC" ;; esac
+fi
+
 # Skip mountify
 touch "$MODPATH/skip_mountify"
 
