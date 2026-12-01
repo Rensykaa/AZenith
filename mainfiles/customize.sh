@@ -362,7 +362,7 @@ fi
 
 # Transsion toggles default (ON); Debloat stays OFF, it never turns itself on
 for _k in sysperf telemetry taskprofile; do
-	if [ -z "$(getprop persist.sys.azenithconf.$_k)" ]; then
+	if [ -z "$(getprop persist.sys.azenithconf."$_k")" ]; then
 		setprop "persist.sys.azenithconf.$_k" 1 || resetprop -p "persist.sys.azenithconf.$_k" 1
 	fi
 done
@@ -372,7 +372,7 @@ fi
 
 # Opt-in Transsion tweaks: default OFF, never auto-on
 for _k in hdroff hapticoff screensaveroff blescanoff gearhead; do
-	if [ -z "$(getprop persist.sys.azenithconf.$_k)" ]; then
+	if [ -z "$(getprop persist.sys.azenithconf."$_k")" ]; then
 		setprop "persist.sys.azenithconf.$_k" 0 || resetprop -p "persist.sys.azenithconf.$_k" 0
 	fi
 done
