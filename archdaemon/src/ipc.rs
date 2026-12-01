@@ -107,7 +107,6 @@ pub fn setup_inotify_watchers() -> i32 {
     let targets: &[(&str, u32)] = &[
         ("/data/adb/.config/AZenith/", IN_MODIFY | IN_CREATE | IN_MOVED_TO),
         ("/data/adb/.config/AZenith/gamelist/", IN_MODIFY | IN_CLOSE_WRITE | IN_MOVED_TO | IN_CREATE),
-        ("/data/adb/.config/AZenith/bypasschgconfig/", IN_MODIFY | IN_CREATE | IN_MOVED_TO),
         ("/data/adb/modules/AZenith/", IN_MODIFY | IN_CREATE | IN_MOVED_TO | IN_DELETE),
     ];
 
@@ -128,6 +127,11 @@ pub fn setup_inotify_watchers() -> i32 {
     WD_API_PROFILE.store(wd_profile, Ordering::Relaxed);
     let wd_modes = add_file_watch(fd, API_MODES_PATH);
     WD_API_MODES.store(wd_modes, Ordering::Relaxed);
+    // Ensure record_cmd exists (empty if absent) so its file watch arms cleanly
+    // at startup instead of retrying ENOENT every poll tick.
+    if !std::path::Path::new(RECORD_CMD_PATH).exists() {
+        let _ = std::fs::OpenOptions::new().create(true).write(true).open(RECORD_CMD_PATH);
+    }
     let wd_rec_cmd = add_file_watch(fd, RECORD_CMD_PATH);
     WD_REC_CMD.store(wd_rec_cmd, Ordering::Relaxed);
 
@@ -526,27 +530,6 @@ fn process_event(
                     ctx.config.freq_offset = trimmed.clone();
                     let _ = archconfig::update(|c| c.freq_offset = trimmed);
                     log_info!("inotify", "freqoffset updated value={}", ctx.config_freqoffset_str());
-                }
-            }
-        }
-        "bypasspath" => {
-            let path = "/data/adb/.config/AZenith/bypasschgconfig/bypasspath";
-            if let Ok(s) = fileops::read_string_result(path) {
-                let trimmed = s.trim().to_string();
-                if !trimmed.is_empty() && ctx.config.standby_path != trimmed {
-                    ctx.config.standby_path = trimmed.clone();
-                    let _ = archconfig::update(|c| c.standby_path = trimmed);
-                }
-            }
-        }
-        "bypasschg" => {
-            let path = "/data/adb/.config/AZenith/bypasschgconfig/bypasschg";
-            if let Ok(s) = fileops::read_string_result(path) {
-                if let Some(val) = archconfig::parse_bool_flexible(s.trim()) {
-                    if ctx.config.standby_chg != val {
-                        ctx.config.standby_chg = val;
-                        let _ = archconfig::update(|c| c.standby_chg = val);
-                    }
                 }
             }
         }
