@@ -354,7 +354,7 @@ jobs:
           VERSION_CODE=$(git rev-list HEAD --count)
           SHORT_SHA=$(git rev-parse --short HEAD)
           APK_DIR=$(dirname "$APK_PATH")
-          RENAMED_APK="${APK_DIR}/AZenith-${VERSION}-${VERSION_CODE}-${SHORT_SHA}-${VERSION_TYPE}.apk"
+          RENAMED_APK="${APK_DIR}/ArcZenith-${VERSION}-${VERSION_CODE}-${SHORT_SHA}-${VERSION_TYPE}.apk"
           mv "$APK_PATH" "$RENAMED_APK"
           BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           "$BUILD_TOOLS_DIR/apksigner" verify --verbose "$RENAMED_APK"
