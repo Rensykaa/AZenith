@@ -409,12 +409,14 @@ fun PreferenceTweakScreen(navController: NavController) {
                             }
 
                             add {
+                                Box(modifier = Modifier.alpha(if (isTranssion) 1f else 0.4f)) {
                                 JumpRow(activeId = jumpPulse, entryId = "prefs.sysperf") {
                                     ExpressiveSwitchItem(
                                                                                 icon = Icons.Rounded.Tune,
                                                                                 title = stringResource(R.string.prefs_sysperf_title),
-                                                                                summary = stringResource(R.string.prefs_sysperf_desc),
-                                                                                checked = sysperfstate!!,
+                                                                                summary = if (isTranssion) stringResource(R.string.prefs_sysperf_desc) else stringResource(R.string.str_unavailable_transsion),
+                                                                                checked = isTranssion && sysperfstate!!,
+                                                                                enabled = isTranssion,
                                                                                 onCheckedChange = { isChecked ->
                                                                                     toggleWithRebootCheck("pref_sysperf", isChecked) {
                                                                                         sysperfstate = isChecked
@@ -424,14 +426,17 @@ fun PreferenceTweakScreen(navController: NavController) {
                                                                                 }
                                                                             )
                                     }
+                                    }
                                 }
                             add {
+                                Box(modifier = Modifier.alpha(if (isTranssion) 1f else 0.4f)) {
                                 JumpRow(activeId = jumpPulse, entryId = "prefs.telemetry") {
                                     ExpressiveSwitchItem(
                                                                                 icon = Icons.AutoMirrored.Rounded.Notes,
                                                                                 title = stringResource(R.string.prefs_telemetry_title),
-                                                                                summary = stringResource(R.string.prefs_telemetry_desc),
-                                                                                checked = telemetryst!!,
+                                                                                summary = if (isTranssion) stringResource(R.string.prefs_telemetry_desc) else stringResource(R.string.str_unavailable_transsion),
+                                                                                checked = isTranssion && telemetryst!!,
+                                                                                enabled = isTranssion,
                                                                                 onCheckedChange = { isChecked ->
                                                                                     toggleWithRebootCheck("pref_telemetry", isChecked) {
                                                                                         telemetryst = isChecked
@@ -440,6 +445,7 @@ fun PreferenceTweakScreen(navController: NavController) {
                                                                                     }
                                                                                 }
                                                                             )
+                                    }
                                     }
                                 }
                             add {
@@ -463,12 +469,14 @@ fun PreferenceTweakScreen(navController: NavController) {
                                 }
                                 }
                             add {
+                                Box(modifier = Modifier.alpha(if (isTranssion) 1f else 0.4f)) {
                                 JumpRow(activeId = jumpPulse, entryId = "prefs.taskprofile") {
                                     ExpressiveSwitchItem(
                                                                                 icon = Icons.Rounded.Speed,
                                                                                 title = stringResource(R.string.prefs_taskprofile_title),
-                                                                                summary = stringResource(R.string.prefs_taskprofile_desc),
-                                                                                checked = taskprofilest!!,
+                                                                                summary = if (isTranssion) stringResource(R.string.prefs_taskprofile_desc) else stringResource(R.string.str_unavailable_transsion),
+                                                                                checked = isTranssion && taskprofilest!!,
+                                                                                enabled = isTranssion,
                                                                                 onCheckedChange = { isChecked ->
                                                                                     toggleWithRebootCheck("pref_taskprofile", isChecked) {
                                                                                         taskprofilest = isChecked
@@ -477,6 +485,7 @@ fun PreferenceTweakScreen(navController: NavController) {
                                                                                     }
                                                                                 }
                                                                             )
+                                    }
                                     }
                                 }
 

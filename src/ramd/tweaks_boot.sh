@@ -33,10 +33,7 @@ log() { echo "$(date +%H:%M:%S) $*" >> "$LOG"; }
 [ -f "$D/no_tweaks_boot" ] && { log "opt-out"; exit 0; }
 
 is_transsion() {
-    case "$(getprop ro.product.manufacturer | tr 'A-Z' 'a-z')" in
-        *tecno*|*infinix*|*itel*) return 0 ;;
-    esac
-    return 1
+    [ -n "$(getprop ro.tranos.type)$(getprop ro.tranos.version)" ]
 }
 
 # Keys AZenith sets itself (prefs.rs apply_surfaceflinger / -logd, system.prop): never re-apply from the sources

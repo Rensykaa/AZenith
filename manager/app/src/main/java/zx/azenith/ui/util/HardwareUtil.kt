@@ -221,11 +221,14 @@ private fun extractSocName(json: JSONObject, key: String): String? {
     }
 }
 
-// Transsion OEM family (Tecno/Infinix/itel). Cheap, no shell: safe during composition
+// Transsion ROM (HiOS/XOS/itelOS), detected by ROM props, not brand. Cached once
 private val transsionDevice: Boolean by lazy {
-    val m = Build.MANUFACTURER.trim().lowercase()
-    val b = Build.BRAND.trim().lowercase()
-    m in setOf("tecno", "infinix", "itel") || b in setOf("tecno", "infinix", "itel") || m.contains("transsion") || b.contains("transsion")
+    listOf("ro.tranos.type", "ro.tranos.version").any { key ->
+        runCatching {
+            ProcessBuilder("/system/bin/getprop", key).start()
+                .inputStream.bufferedReader().use { it.readText().isNotBlank() }
+        }.getOrDefault(false)
+    }
 }
 
 fun isTranssionDevice(): Boolean = transsionDevice
