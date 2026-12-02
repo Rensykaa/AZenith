@@ -24,6 +24,8 @@ BASE_INT=5; FAST_INT=5; GAME_INT=6; OFF_INT=60; LOG_MAX=65536
 PROCD=/proc
 case "$0" in */*) _bd=${0%/*} ;; *) _bd=. ;; esac
 GL_BASE="$_bd/gamelist.txt"; GAME_SWEEP_AVAIL=55
+# Game safe: a known game (gamelist.txt / AZenith list) is never picked by the kill pass, even in background (floating window, app switch). off: $D/no_game_safe
+GAME_SAFE=1; [ -f "$D/no_game_safe" ] && GAME_SAFE=0
 AZ_PROF=/data/adb/.config/AZenith/API/current_profile
 AZ_GL=/data/adb/.config/AZenith/gamelist/azenithApplist.json; AZ_STAMP=$D/az_gamelist.cache
 TRIM_GAP=300
@@ -389,6 +391,11 @@ protected() {
         case "$1" in com.android.*|com.mediatek*|com.qualcomm*|com.transsion.*|com.google.android.ext*|\
         com.google.android.permissioncontroller|com.google.android.packageinstaller) return 0 ;; esac
     fi
+    if [ "$GAME_SAFE" = 1 ]; then
+        case "$GAMES$AZ_GAMES" in *"
+$1
+"*) return 0 ;; esac
+    fi
     case "$FG_PKGS" in *" $1 "*) return 0 ;; esac
     case "$PRIOS" in *"
 $1
@@ -543,6 +550,7 @@ fi
 
 if [ "$1" = once ] && [ "$2" = game ]; then
     now=$(date +%s)
+    GAME_SAFE=0
     load_games; fg_scan; read_avail; b=$AVAIL
     build_cands 500 0
     : > "$D/last_kill"; _kn=0; _seen=" "
