@@ -412,7 +412,7 @@ mod tests {
     fn stale_detection_catches_old_and_new_names() {
         assert!(is_stale_azenith_prop("persist.sys.azenith.old_removed_key"));
         assert!(is_stale_azenith_prop("persist.sys.azenithconf.old_key"));
-        assert!(is_stale_azenith_prop("persist.sys.azenithConf.nigger"));
+        assert!(is_stale_azenith_prop("persist.sys.azenithConf.stale_key"));
         assert!(is_stale_azenith_prop("persist.sys.azenithIntg.disabletweak"));
         assert!(!is_stale_azenith_prop("persist.sys.azenith.state"));
         assert!(!is_stale_azenith_prop("persist.sys.azenith.force_sidepanel"));
@@ -428,14 +428,14 @@ mod tests {
         let mut pending: Vec<String> = Vec::new();
         let cookie = &mut pending as *mut Vec<String> as *mut c_void;
 
-        let stale = CString::new("persist.sys.azenithConf.nigger").unwrap();
+        let stale = CString::new("persist.sys.azenithConf.stale_key").unwrap();
         validateprop_read_cb(cookie, stale.as_ptr(), std::ptr::null(), 0);
         let valid = CString::new("persist.sys.azenith.state").unwrap();
         validateprop_read_cb(cookie, valid.as_ptr(), std::ptr::null(), 0);
         let other = CString::new("ro.build.version").unwrap();
         validateprop_read_cb(cookie, other.as_ptr(), std::ptr::null(), 0);
 
-        assert_eq!(pending, vec!["persist.sys.azenithConf.nigger".to_string()]);
+        assert_eq!(pending, vec!["persist.sys.azenithConf.stale_key".to_string()]);
     }
 
     #[test]
