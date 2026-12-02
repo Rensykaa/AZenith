@@ -225,7 +225,10 @@ oom_protect() {
     [ "$IS_ROOT" = 1 ] && [ ! -f "$D/no_oom_protect" ] || return 0
     for _op in $(pidof "$1" 2>/dev/null); do
         read -r _oa 2>/dev/null < "$PROCD/$_op/oom_score_adj" || continue
-        [ "$_oa" -gt "$OOM_PROT" ] 2>/dev/null && echo "$OOM_PROT" > "$PROCD/$_op/oom_score_adj" 2>/dev/null
+        if [ "$_oa" -gt "$OOM_PROT" ] 2>/dev/null; then
+            echo "$_oa" > "$D/oom_orig.$_op"     # value AMS wrote: oom_unprotect puts exactly this back
+            echo "$OOM_PROT" > "$PROCD/$_op/oom_score_adj" 2>/dev/null
+        fi
     done
     return 0
 }
@@ -233,7 +236,12 @@ oom_unprotect() { # value left behind by us -> neutral previous-app level; AMS c
     [ -n "$1" ] || return 0
     for _op in $(pidof "$1" 2>/dev/null); do
         read -r _oa 2>/dev/null < "$PROCD/$_op/oom_score_adj" || continue
-        [ "$_oa" = "$OOM_PROT" ] && echo 700 > "$PROCD/$_op/oom_score_adj" 2>/dev/null
+        [ "$_oa" = "$OOM_PROT" ] || continue
+        _ov=$(cat "$D/oom_orig.$_op" 2>/dev/null)
+        # unknown: 200 (perceptible). Never 700 = previous-app level: lmkd kills it first and AMS may not rewrite it
+        case "$_ov" in ''|*[!0-9]*) _ov=200 ;; esac
+        echo "$_ov" > "$PROCD/$_op/oom_score_adj" 2>/dev/null
+        rm -f "$D/oom_orig.$_op"
     done
     return 0
 }
@@ -624,6 +632,7 @@ exit_game() {
 
 [ -n "$(daemon_pid)" ] && exit 0
 echo $$ > "$PIDF"
+rm -f "$D"/oom_orig.* 2>/dev/null
 trap 'if [ "$(cat "$PIDF" 2>/dev/null)" = "$$" ]; then session_end; unboost_game; game_appops_off sync; rm -f "$PIDF"; fi; exit 0' TERM INT
 
 zram_wait; swap_refresh; load_zr_cfg; heat_load_cfg; regret_load
