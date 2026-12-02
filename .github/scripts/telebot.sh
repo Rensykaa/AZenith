@@ -1,4 +1,5 @@
 #!/bin/env bash
+COMMIT_MESSAGE=$(printf "%s" "$COMMIT_MESSAGE" | tr -d "\`\\\\")
 
 msg="*$TITLE*
 \\#ci\\_$VERSION
@@ -19,8 +20,8 @@ fi
 
 curl -s "https://api.telegram.org/bot$BOT_TOKEN/sendDocument" \
 	-F document=@"$file" \
-	-F chat_id="$CHAT_ID" \
-	-F "disable_web_page_preview=true" \
-	-F "parse_mode=markdownv2" \
+	--form-string chat_id="$CHAT_ID" \
+	--form-string "disable_web_page_preview=true" \
+	--form-string "parse_mode=markdownv2" \
 	-F thumb=@"$thumbnail" \
-	-F caption="$msg"
+	--form-string "caption=$msg"
