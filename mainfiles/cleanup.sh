@@ -44,6 +44,10 @@ cleanup_modules() {
     # Opt-in toggles (Tweaks) and what facemoji_apply disabled: put the Settings originals back,
     # re-enable the packages, drop the HDR override. Must run before $vixun is removed.
     if [ -f "/data/adb/modules/AZenith/ramd/mapping.sh" ]; then
+        # Put back what the Tweaks toggles changed (Settings/device_config originals, debloated packages)
+        for _s in tweaks_boot.sh debloat_boot.sh; do
+            [ -f "/data/adb/modules/AZenith/ramd/$_s" ] && sh "/data/adb/modules/AZenith/ramd/$_s" restore >/dev/null 2>&1
+        done
         sh "/data/adb/modules/AZenith/ramd/mapping.sh" restore_optin >/dev/null 2>&1
     fi
     rm -rf "/data/local/tmp/vixun"

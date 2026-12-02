@@ -30,10 +30,7 @@ LOG="$D/debloat.log"
 log() { echo "$(date +%H:%M:%S) $*" >> "$LOG"; }
 
 is_transsion() {
-    case "$(getprop ro.product.manufacturer | tr 'A-Z' 'a-z')" in
-        *tecno*|*infinix*|*itel*) return 0 ;;
-    esac
-    return 1
+    [ -n "$(getprop ro.tranos.type)$(getprop ro.tranos.version)" ]
 }
 
 # Same lists as transsiondebloat() in transsion_customize.sh. Do not add packages here.
@@ -51,6 +48,7 @@ debloat() {
         pm path "$a" >/dev/null 2>&1 || { n_skip=$((n_skip + 1)); continue; }
         if pm uninstall -k --user 0 "$a" >/dev/null 2>&1; then
             log "removed $a"
+            echo "$a" >> "$D/debloat.removed"
             n_done=$((n_done + 1))
         else
             log "failed $a"
@@ -60,9 +58,42 @@ debloat() {
     log "debloat: $n_done removed, $n_skip not installed, $n_fail failed"
 }
 
+# Put back what debloat() removed. List: $D/debloat.removed (runs of older builds: parsed from debloat.log).
+restore_debloat() {
+    [ -f "$D/debloat.removed" ] || sed -n 's/^[0-9:]* removed \(.*\)$/\1/p' "$LOG" 2>/dev/null > "$D/debloat.removed"
+    [ -s "$D/debloat.removed" ] || { rm -f "$D/debloat.removed"; return 0; }
+    sort -u "$D/debloat.removed" | while read -r _pkg; do
+        [ -n "$_pkg" ] || continue
+        if cmd package install-existing --user 0 "$_pkg" >/dev/null 2>&1 || pm install-existing --user 0 "$_pkg" >/dev/null 2>&1; then
+            log "restored $_pkg"
+        else
+            log "restore failed $_pkg"
+        fi
+    done
+    rm -f "$D/debloat.removed"
+    # the old "removed" lines must not be parsed again later
+    [ -f "$LOG" ] && mv -f "$LOG" "$LOG.restored"
+}
+
+# uninstall / cleanup: bring the packages back now
+case "$1" in restore) restore_debloat; exit 0 ;; esac
+
 if [ "$(getprop persist.sys.azenithconf.debloat)" != "1" ]; then
     # toggle off: forget the marker so the next enable runs again
     rm -f "$DONE"
+    if [ "$(getprop persist.sys.azenithconf.debloat)" = "0" ]; then
+        # explicitly off: reinstall what it removed, never blocking the caller
+        (
+            _w=0
+            until [ "$(getprop sys.boot_completed)" = "1" ]; do
+                [ "$_w" -ge 180 ] && exit 0
+                sleep 2
+                _w=$((_w + 2))
+            done
+            sleep 20
+            restore_debloat
+        ) >/dev/null 2>&1 &
+    fi
     exit 0
 fi
 

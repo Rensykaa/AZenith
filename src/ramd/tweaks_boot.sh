@@ -22,8 +22,10 @@
 # Every XOS part is Transsion-only; elsewhere the script exits before touching anything.
 # NOT touched here on purpose: debug.sf timing/phase-offset keys, governor, GPU, thermal.
 # Keys AZenith already attributes itself (prefs.rs / system.prop) are skipped when read from the sources.
+# Revert: a toggle explicitly set to 0 puts back what it changed (Settings and device_config originals are
+# backed up before the first change); runtime props and task profiles vanish with the reboot by themselves.
 # Opt-out: $D/no_tweaks_boot (everything) | $D/no_sysperf | $D/no_telemetry | $D/no_taskprofile
-# usage: tweaks_boot.sh [sysperf|telemetry|taskprofile|optin]   (no argument = every enabled toggle)
+# usage: tweaks_boot.sh [sysperf|telemetry|taskprofile|optin|restore]   (no argument = every toggle)
 case "$0" in */*) _bd=${0%/*} ;; *) _bd=. ;; esac
 . "$_bd/common.sh"
 
@@ -42,8 +44,67 @@ AZENITH_OWN_KEYS=" debug.sf.predict_hwc_composition_strategy debug.hwui.filter_t
 NEVER_SF_KEYS_RE='^debug\.sf\.(hint_margin_us|cached_set_max_defer_render_attmpts|phase_offset_threshold_for_next_vsync_ns|enable_advanced_sf_phase_offset|use_phase_offsets_as_durations|disable_hwc_vds)$'
 
 applied="$D/sysperf.applied"
+tapplied="$D/telemetry.applied"
+# what sysperf changes outside the runtime props (ns:key), used by apply and revert
+SP_SETTINGS="global:activity_starts_logging_enabled global:ambient_low_bit_enabled global:ambient_low_bit_enabled_dev global:audio_low_latency global:game_mode_game_env global:mobile_data_low_latency global:tran_dual_mic_support global:transsion_game_accleration system:background_power_saving_enable system:os_action_quick_start"
+SP_DC="systemui:enable_hw_accelerated_canvas package_native_code:optimizable_apps"
+
 # enabled <key>: true when the toggle is 1, or unset/empty (backward compatible default)
 enabled() { case "$(getprop persist.sys.azenithconf.$1)" in ''|1) return 0 ;; esac; return 1; }
+# off <key>: true only when the toggle is explicitly 0 (unset is NOT off)
+off() { [ "$(getprop persist.sys.azenithconf.$1)" = 0 ]; }
+
+# ---------------------------- backup / revert helpers ----------------------------
+# dc_put <ns> <key> <value>: save the original device_config value once ("null" = key did not exist), then put
+dc_put() {
+    _f="$D/orig_dc/$1.$2"; mkdir -p "$D/orig_dc" 2>/dev/null
+    if [ ! -f "$_f" ]; then
+        _v=$(device_config get "$1" "$2" 2>/dev/null </dev/null)
+        echo "${_v:-null}" > "$_f"
+    fi
+    device_config put "$1" "$2" "$3" </dev/null
+}
+# dc_restore <ns> <key>: put the saved value back; no backup (older build) or "null" = delete the key
+dc_restore() {
+    _f="$D/orig_dc/$1.$2"
+    if [ -f "$_f" ]; then _v=$(cat "$_f"); rm -f "$_f"; else _v=null; fi
+    if [ "$_v" = null ] || [ -z "$_v" ]; then device_config delete "$1" "$2" </dev/null; else device_config put "$1" "$2" "$_v" </dev/null; fi
+}
+# sp_restore_setting <ns> <key>: put one backed-up Settings value back (bk_put layout), drop its backup
+sp_restore_setting() {
+    _f="$D/orig/$1.$2"
+    [ -f "$_f" ] || { log "revert: no backup for $1 $2, left as is"; return 0; }
+    _v=$(cat "$_f")
+    if [ "$_v" = null ] || [ -z "$_v" ]; then settings delete "$1" "$2" </dev/null; else settings put "$1" "$2" "$_v" </dev/null; fi
+    rm -f "$_f"
+}
+
+revert_sysperf() {
+    [ -f "$applied" ] || return 0      # nothing applied by this toggle: touch nothing
+    for _p in $SP_SETTINGS; do sp_restore_setting "${_p%%:*}" "${_p#*:}" >/dev/null 2>&1; done
+    for _p in $SP_DC; do dc_restore "${_p%%:*}" "${_p#*:}" >/dev/null 2>&1; done
+    rm -f "$applied"
+    log "revert: sysperf settings and device_config restored"
+}
+
+revert_telemetry() {
+    if [ -f "$tapplied" ]; then
+        while read -r _ns _k; do
+            [ -n "$_k" ] || continue
+            dc_restore "$_ns" "$_k" >/dev/null 2>&1
+        done < "$tapplied"
+        rm -f "$tapplied"
+        log "revert: telemetry device_config restored"
+    elif grep -q "telemetry: .* applied" "$LOG" 2>/dev/null && [ -f "$_bd/telemetry.txt" ]; then
+        # applied by an older build: no saved originals, so the keys are deleted (back to the default)
+        while read -r _ns _k _v; do
+            case "$_ns" in ''|'#'*) continue ;; esac
+            [ -n "$_v" ] || continue
+            dc_restore "$_ns" "$_k" >/dev/null 2>&1
+        done < "$_bd/telemetry.txt"
+        log "revert: telemetry keys deleted (no saved originals)"
+    fi
+}
 
 # ---------------------------- optin ----------------------------
 # Wave-2 opt-in toggles: persist.sys.azenithconf.<key> 1/0 -> $D/opt_<flag>,
@@ -115,7 +176,7 @@ sysperf() {
               debug.hwui.memory_dump_disable debug.adpf_cts_verbose_logging debug.adpf.use_report_actual_duration
     do echo "prop $_k" >> "$applied"; done
 
-    # Settings (originals backed up by common.sh, restored by uninstall.sh)
+    # Settings (originals backed up by common.sh, put back when the toggle is turned off or on uninstall)
     {
         bk_put global activity_starts_logging_enabled 0
         bk_put global ambient_low_bit_enabled 1
@@ -135,8 +196,8 @@ sysperf() {
     do echo "setting $_s" >> "$applied"; done
 
     {
-        device_config put systemui enable_hw_accelerated_canvas true
-        device_config put package_native_code optimizable_apps true
+        dc_put systemui enable_hw_accelerated_canvas true
+        dc_put package_native_code optimizable_apps true
     } >/dev/null 2>&1
     echo "device_config systemui enable_hw_accelerated_canvas" >> "$applied"
     echo "device_config package_native_code optimizable_apps" >> "$applied"
@@ -168,10 +229,13 @@ telemetry() {
     _tl="$_bd/telemetry.txt"
     [ -f "$_tl" ] || { log "telemetry: telemetry.txt missing"; return 0; }
     n=0
+    : > "$tapplied"
     while read -r _ns _k _v; do
         case "$_ns" in ''|'#'*) continue ;; esac
         [ -n "$_v" ] || continue
-        device_config put "$_ns" "$_k" "$_v" >/dev/null 2>&1 && n=$((n + 1))
+        if dc_put "$_ns" "$_k" "$_v" >/dev/null 2>&1; then
+            n=$((n + 1)); echo "$_ns $_k" >> "$tapplied"
+        fi
     done < "$_tl"
     log "telemetry: $n device_config keys applied"
 }
@@ -179,6 +243,7 @@ telemetry() {
 # ---------------------------- taskprofile ----------------------------
 # profile.sh pushes the vendor logger threads into SCHED_SP_BACKGROUND / CPUSET_SP_RESTRICTED.
 # settaskprofile needs uid 0; as shell the helper exits 0 without doing anything.
+# Not persistent: a reboot with the toggle off is the revert.
 taskprofile() {
     [ -f "$D/no_taskprofile" ] && return 0
     is_transsion || { log "taskprofile: not a Transsion device, skipped"; return 0; }
@@ -188,20 +253,22 @@ taskprofile() {
     log "taskprofile: applied"
 }
 
+# uninstall / cleanup: undo sysperf and telemetry right now, whatever the props say
 restore() {
-    rm -f "$applied"
-    log "restore: dropped sysperf state"
+    revert_sysperf
+    revert_telemetry
+    log "restore: done"
 }
 
 case "$1" in
     restore) restore ;;
-    sysperf) enabled sysperf && sysperf ;;
-    telemetry) enabled telemetry && telemetry ;;
+    sysperf) if enabled sysperf; then sysperf; elif off sysperf; then revert_sysperf; fi ;;
+    telemetry) if enabled telemetry; then telemetry; elif off telemetry; then revert_telemetry; fi ;;
     taskprofile) enabled taskprofile && taskprofile ;;
-    '') 
+    '')
         optin
-        enabled sysperf && sysperf
-        enabled telemetry && telemetry
+        if enabled sysperf; then sysperf; elif off sysperf; then revert_sysperf; fi
+        if enabled telemetry; then telemetry; elif off telemetry; then revert_telemetry; fi
         enabled taskprofile && taskprofile
         ;;
     *) echo "usage: tweaks_boot.sh [sysperf|telemetry|taskprofile|optin|restore]" ;;

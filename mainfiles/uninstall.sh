@@ -51,6 +51,10 @@ if [ -f "$RAMD" ]; then
 elif [ -f "/data/local/tmp/vixun/ramd.pid" ]; then
     kill "$(cat /data/local/tmp/vixun/ramd.pid)" 2>/dev/null
 fi
+# Put back what the Tweaks toggles changed (Settings/device_config originals, debloated packages)
+for _s in tweaks_boot.sh debloat_boot.sh; do
+    [ -f "/data/adb/modules/AZenith/ramd/$_s" ] && sh "/data/adb/modules/AZenith/ramd/$_s" restore >/dev/null 2>&1
+done
 # Debloat marker/log: a reinstall must not inherit the "already done" state
 rm -f "/data/local/tmp/vixun/debloat.done" "/data/local/tmp/vixun/debloat.log"
 # Opt-in toggles (Tweaks) and what facemoji_apply disabled: put the Settings originals back,
