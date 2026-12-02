@@ -168,7 +168,7 @@ class ZenithReceiver : BroadcastReceiver() {
         val builder = NotificationCompat.Builder(context, channelId).apply {
 
             setSmallIcon(R.drawable.ic_stat_arczenith)
-            setLargeIcon(android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.avatar))
+            setColor(0xFF9B1B3A.toInt())
             setContentTitle(title)
             setUsesChronometer(chrono)
             setShowWhen(false)
