@@ -162,14 +162,15 @@ fun PreferenceTweakScreen(navController: NavController) {
     LaunchedEffect(Unit) {
         isFullModeEnabled = DebugUtils.isFullModeEnabled()
         socType = withContext(Dispatchers.IO) { getChipsetVendor(context) }
-        schedTunes = withContext(Dispatchers.IO) { PropertyUtils.get("persist.sys.azenithconf.schedtunes") == "1" }
-        sflstate = withContext(Dispatchers.IO) { PropertyUtils.get("persist.sys.azenithconf.SFL") == "1" }
-        jitstate = withContext(Dispatchers.IO) { PropertyUtils.get("persist.sys.azenithconf.justintime") == "1" }
-        malischedstate = withContext(Dispatchers.IO) { PropertyUtils.get("persist.sys.azenithconf.malisched") == "1" }
-        waltTunes = withContext(Dispatchers.IO) { PropertyUtils.get("persist.sys.azenithconf.walttunes") == "1" }
-        DTraces = withContext(Dispatchers.IO) { PropertyUtils.get("persist.sys.azenithconf.disabletrace") == "1" }
-        dlogcat = withContext(Dispatchers.IO) { PropertyUtils.get("persist.sys.azenithconf.logd") == "1" }
-        distherm = withContext(Dispatchers.IO) { PropertyUtils.get("persist.sys.azenithconf.DThermal") == "1" }
+        val azCfg = withContext(Dispatchers.IO) { ConfigUtils.load() }
+        schedTunes = ConfigUtils.parseFlexibleBool(ConfigUtils.getKeyString(azCfg, "schedtunes"))
+        sflstate = ConfigUtils.parseFlexibleBool(ConfigUtils.getKeyString(azCfg, "sfl"))
+        jitstate = ConfigUtils.parseFlexibleBool(ConfigUtils.getKeyString(azCfg, "justintime"))
+        malischedstate = ConfigUtils.parseFlexibleBool(ConfigUtils.getKeyString(azCfg, "mali_sched"))
+        waltTunes = ConfigUtils.parseFlexibleBool(ConfigUtils.getKeyString(azCfg, "walttunes"))
+        DTraces = ConfigUtils.parseFlexibleBool(ConfigUtils.getKeyString(azCfg, "disable_trace"))
+        dlogcat = ConfigUtils.parseFlexibleBool(ConfigUtils.getKeyString(azCfg, "kill_logd"))
+        distherm = ConfigUtils.parseFlexibleBool(ConfigUtils.getKeyString(azCfg, "disable_thermal"))
         ramdstate = withContext(Dispatchers.IO) { PropertyUtils.get("persist.sys.azenithconf.ramd") == "1" }
         sysperfstate = withContext(Dispatchers.IO) { PropertyUtils.get("persist.sys.azenithconf.sysperf") == "1" }
         telemetryst = withContext(Dispatchers.IO) { PropertyUtils.get("persist.sys.azenithconf.telemetry") == "1" }
