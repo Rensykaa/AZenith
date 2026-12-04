@@ -141,7 +141,7 @@ extern "C" fn collect_all_azenith_props_foreach_cb(pi: *const c_void, cookie: *m
 /// (`freqoffset`, `bypasschgconfig/*`) into `/data/adb/.config/AZenith/config.json`
 /// if `config.json` does not exist yet.
 /// Also moves runtime props (`state`, `service`, `litemode`) to `sys.azenith.*`
-/// and deletes every `persist.sys.azenith*` property via `resetprop -p --delete`.
+/// and deletes every `persist.sys.azenith*` property via `resetprop --delete` (memory only: `-p` rewrote persistent_properties and corrupted it).
 pub fn migrate_props_to_json_once() {
     let config_exists = Path::new(CONFIG_PATH).exists();
 
@@ -263,7 +263,7 @@ pub fn migrate_props_to_json_once() {
     if !to_delete.is_empty() {
         log_info!("prop", "deleting legacy persist.sys.azenith* props count={}", to_delete.len());
         for name in to_delete {
-            let cmd = format!("resetprop -p --delete {}", name);
+            let cmd = format!("resetprop --delete {}", name);
             let status = systemv(&cmd);
             if status != 0 {
                 log_error!("prop", "failed to delete legacy prop name={} status={}", name, status);
