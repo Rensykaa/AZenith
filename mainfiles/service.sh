@@ -35,7 +35,7 @@ for _k in ramd sysperf telemetry taskprofile debloat hdroff hapticoff screensave
     _p=$(getprop "persist.sys.azenithconf.$_k")
     case "$_f" in
         0|1) [ "$_p" = "$_f" ] || setprop "persist.sys.azenithconf.$_k" "$_f" || resetprop -p "persist.sys.azenithconf.$_k" "$_f" ;;
-        *) case "$_p" in 0|1) echo "$_k=$_p" >> "$FT" ;; esac ;;
+        *) case "$_p" in 0|1) echo "$_k=$_p" >> "$FT" ;; *) ;; esac ;;
     esac
 done
 
