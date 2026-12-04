@@ -26,6 +26,19 @@ until [ "$(getprop sys.boot_completed)" = "1" ]; do
     sleep 1
 done
 
+# Fork toggles mirror: the ROM can roll persistent_properties back (clock, toggles reset after flash).
+# fork_toggles survives that. File wins when it has a value; props only seed keys the file lacks.
+FT=/data/adb/.config/AZenith/fork_toggles
+mkdir -p "${FT%/*}" 2>/dev/null
+for _k in ramd sysperf telemetry taskprofile debloat hdroff hapticoff screensaveroff blescanoff gearhead; do
+    _f=$(sed -n "s/^$_k=//p" "$FT" 2>/dev/null | tail -n 1)
+    _p=$(getprop "persist.sys.azenithconf.$_k")
+    case "$_f" in
+        0|1) [ "$_p" = "$_f" ] || setprop "persist.sys.azenithconf.$_k" "$_f" || resetprop -p "persist.sys.azenithconf.$_k" "$_f" ;;
+        *) case "$_p" in 0|1) echo "$_k=$_p" >> "$FT" ;; esac ;;
+    esac
+done
+
 # Reset anti bootloop
 echo "BOOTCOUNT=0" > "$MODDIR/count.sh"
 

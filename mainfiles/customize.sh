@@ -377,6 +377,15 @@ for _k in hdroff hapticoff screensaveroff blescanoff gearhead; do
 	fi
 done
 
+# Mirror fork toggles to a file the ROM cannot roll back (seeds only keys the file lacks)
+_ft=/data/adb/.config/AZenith/fork_toggles
+mkdir -p "${_ft%/*}" 2>/dev/null
+for _k in ramd sysperf telemetry taskprofile debloat hdroff hapticoff screensaveroff blescanoff gearhead; do
+	grep -q "^$_k=" "$_ft" 2>/dev/null && continue
+	_p=$(getprop "persist.sys.azenithconf.$_k")
+	case "$_p" in 0|1) echo "$_k=$_p" >> "$_ft" ;; esac
+done
+
 # Set config properties to use
 echo "- Setting config properties..."
 props="
