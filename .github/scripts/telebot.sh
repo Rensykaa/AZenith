@@ -18,7 +18,7 @@ if [ ! -f "$file" ]; then
     exit 1
 fi
 
-curl -s "https://api.telegram.org/bot$BOT_TOKEN/sendDocument" \
+curl -s --retry 3 --retry-delay 5 --retry-all-errors "https://api.telegram.org/bot$BOT_TOKEN/sendDocument" \
 	-F document=@"$file" \
 	--form-string chat_id="$CHAT_ID" \
 	--form-string "disable_web_page_preview=true" \
