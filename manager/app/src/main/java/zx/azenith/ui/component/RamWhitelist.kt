@@ -2,7 +2,10 @@ package zx.azenith.ui.component
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -32,10 +38,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -51,7 +61,7 @@ private const val WL_DIR = "/data/local/tmp/vixun"
 private const val WL_PATH = "$WL_DIR/ram_whitelist"
 private val PKG_RE = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$")
 
-private data class WlApp(val label: String, val pkg: String)
+private data class WlApp(val label: String, val pkg: String, val icon: ImageBitmap?)
 
 private fun readWhitelist(): List<String> =
     Shell.cmd("cat $WL_PATH 2>/dev/null").exec().out
@@ -70,9 +80,48 @@ private fun loadLaunchable(context: Context): List<WlApp> {
     val pm = context.packageManager
     val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return pm.queryIntentActivities(intent, 0)
-        .map { WlApp(it.loadLabel(pm).toString(), it.activityInfo.packageName) }
-        .distinctBy { it.pkg }
+        .distinctBy { it.activityInfo.packageName }
+        .map { ri ->
+            val icon = runCatching { ri.loadIcon(pm).toBitmap(96, 96).asImageBitmap() }.getOrNull()
+            WlApp(ri.loadLabel(pm).toString(), ri.activityInfo.packageName, icon)
+        }
         .sortedBy { it.label.lowercase() }
+}
+
+@Composable
+private fun AppIconBox(icon: ImageBitmap?) {
+    val shape = RoundedCornerShape(10.dp)
+    if (icon != null) {
+        Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(40.dp).clip(shape))
+    } else {
+        Box(modifier = Modifier.size(40.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant))
+    }
+}
+
+@Composable
+private fun AppLine(label: String?, pkg: String, icon: ImageBitmap?, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        AppIconBox(icon)
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label ?: pkg,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (label != null) {
+                Text(
+                    text = pkg,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -91,13 +140,12 @@ fun RamWhitelistDialog(visible: Boolean, onDismiss: () -> Unit) {
             query = ""
             manual = ""
             wl = withContext(Dispatchers.IO) { readWhitelist() }
+            if (apps.isEmpty()) {
+                apps = withContext(Dispatchers.IO) { loadLaunchable(context) }
+            }
         }
     }
-    LaunchedEffect(picking) {
-        if (picking && apps.isEmpty()) {
-            apps = withContext(Dispatchers.IO) { loadLaunchable(context) }
-        }
-    }
+    val byPkg = remember(apps) { apps.associateBy { it.pkg } }
 
     CustomContentDialog(
         visible = visible,
@@ -133,7 +181,10 @@ fun RamWhitelistDialog(visible: Boolean, onDismiss: () -> Unit) {
                 }
                 LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp)) {
                     items(shown, key = { it.pkg }) { a ->
-                        Column(
+                        AppLine(
+                            label = a.label,
+                            pkg = a.pkg,
+                            icon = a.icon,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
@@ -141,21 +192,12 @@ fun RamWhitelistDialog(visible: Boolean, onDismiss: () -> Unit) {
                                     picking = false
                                     query = ""
                                 }
-                                .padding(vertical = 8.dp)
-                        ) {
-                            Text(text = a.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                text = a.pkg,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                                .padding(vertical = 6.dp)
+                        )
                     }
                 }
                 TextButton(onClick = { picking = false; query = "" }) {
-                    Text(text = stringResource(android.R.string.cancel))
+                    Text(text = stringResource(R.string.ram_whitelist_back))
                 }
             } else {
                 if (wl.isEmpty()) {
@@ -171,19 +213,23 @@ fun RamWhitelistDialog(visible: Boolean, onDismiss: () -> Unit) {
                             .verticalScroll(rememberScrollState())
                     ) {
                         wl.forEach { p ->
+                            val app = byPkg[p]
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = p,
-                                    modifier = Modifier.weight(1f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                AppLine(
+                                    label = app?.label,
+                                    pkg = p,
+                                    icon = app?.icon,
+                                    modifier = Modifier.weight(1f).padding(vertical = 4.dp)
                                 )
                                 IconButton(onClick = { wl = wl - p }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = null)
+                                    Icon(
+                                        Icons.Rounded.Close,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
                             }
                         }
