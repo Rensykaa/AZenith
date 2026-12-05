@@ -357,6 +357,16 @@ internal fun ZXGameSpaceAppSettingsOverlay(
             else -> 0
         }
 
+        val compileValues = listOf("default", "verify", "speed-profile", "speed", "reset")
+        val compileModes = listOf(
+            stringResource(R.string.default_label),
+            stringResource(R.string.compile_verify),
+            stringResource(R.string.compile_speed_profile),
+            stringResource(R.string.compile_speed),
+            stringResource(R.string.compile_reset)
+        )
+        fun getCompileIndex(v: String?): Int = compileValues.indexOf(v).coerceAtLeast(0)
+
         val insets = WindowInsets.displayCutout.asPaddingValues()
         val layoutDirection = LocalLayoutDirection.current
         val startPad = maxOf(24.dp, insets.calculateStartPadding(layoutDirection))
@@ -850,6 +860,7 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                 val preloadMenu = rememberZXDropDownState()
                                 val priorityMenu = rememberZXDropDownState()
                                 val dndMenu = rememberZXDropDownState()
+                                val compileMenu = rememberZXDropDownState()
                                 val refreshMenu = rememberZXDropDownState()
                                 val rendererMenu = rememberZXDropDownState()
                                 val boolValues = listOf("default", "true", "false")
@@ -961,6 +972,21 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                                         modifier = Modifier.zxDropDownAnchor(preloadMenu),
                                                         externalMenuState = preloadMenu,
                                                         focusKey = "appsettings:game_preload"
+                                                    )
+                                                }
+                                                add {
+                                                    ExpressiveDropdownItem(
+                                                        icon = Icons.Rounded.AutoAwesome,
+                                                        title = stringResource(R.string.compile_mode),
+                                                        summary = stringResource(R.string.compile_mode_desc),
+                                                        items = compileModes,
+                                                        selectedIndex = getCompileIndex(displayConfig.compile_mode),
+                                                        onItemSelected = { index ->
+                                                            viewModel.updateSetting(pkg, "compile_mode", compileValues[index])
+                                                        },
+                                                        modifier = Modifier.zxDropDownAnchor(compileMenu),
+                                                        externalMenuState = compileMenu,
+                                                        focusKey = "appsettings:compile_mode"
                                                     )
                                                 }
                                                 if (isFullModeEnabled) {
@@ -1151,6 +1177,16 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                     boolMenu(bypassMenu, "bypass_charging", displayConfig.bypass_charging)
                                 }
                                 boolMenu(preloadMenu, "game_preload", displayConfig.game_preload)
+                                ZXDropDownMenu(
+                                    state = compileMenu,
+                                    options = compileModes,
+                                    selectedOption = compileModes.getOrNull(getCompileIndex(displayConfig.compile_mode)),
+                                    onOptionSelected = { label ->
+                                        val index = compileModes.indexOf(label)
+                                        if (index >= 0) viewModel.updateSetting(pkg, "compile_mode", compileValues[index])
+                                    },
+                                    minWidth = 260.dp
+                                )
                                 if (isFullModeEnabled) {
                                     boolMenu(priorityMenu, "app_priority", displayConfig.app_priority)
                                 }

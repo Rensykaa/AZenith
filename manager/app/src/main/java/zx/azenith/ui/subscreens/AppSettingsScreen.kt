@@ -192,6 +192,16 @@ fun AppSettingsScreen(
         "false" -> 2
         else -> 0
     }
+
+    val compileValues = listOf("default", "verify", "speed-profile", "speed", "reset")
+    val compileModes = listOf(
+        stringResource(R.string.default_label),
+        stringResource(R.string.compile_verify),
+        stringResource(R.string.compile_speed_profile),
+        stringResource(R.string.compile_speed),
+        stringResource(R.string.compile_reset)
+    )
+    fun getCompileIndex(v: String?): Int = compileValues.indexOf(v).coerceAtLeast(0)
     
     // Removed DisposableEffect calling loadApps onDispose to prevent animation lag.
 
@@ -334,6 +344,18 @@ fun AppSettingsScreen(
                                     onItemSelected = { index ->
                                         val value = listOf("default", "true", "false")[index]
                                         packageName?.let { viewModel.updateSetting(it, "game_preload", value) }
+                                    }
+                                )
+                            }
+                            add {
+                                ExpressiveDropdownItem(
+                                    icon = Icons.Rounded.AutoAwesome,
+                                    title = stringResource(R.string.compile_mode),
+                                    summary = stringResource(R.string.compile_mode_desc),
+                                    items = compileModes,
+                                    selectedIndex = getCompileIndex(displayConfig.compile_mode),
+                                    onItemSelected = { index ->
+                                        packageName?.let { viewModel.updateSetting(it, "compile_mode", compileValues[index]) }
                                     }
                                 )
                             }

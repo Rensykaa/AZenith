@@ -116,6 +116,12 @@
     <string name="freq_offset">Frequency Offset</string>
     <string name="game_preload">Game Preloading</string>
     <string name="game_preload_desc">Preload runtime libraries when a game starts</string>
+    <string name="compile_mode">Compile Mode</string>
+    <string name="compile_mode_desc">Optimize this app with dexopt while charging and idle</string>
+    <string name="compile_verify">Verify</string>
+    <string name="compile_speed_profile">Speed Profile</string>
+    <string name="compile_speed">Speed (heavy, uses more storage)</string>
+    <string name="compile_reset">Reset to default</string>
     <string name="gamespace_active_profiles">Active Profiles</string>
     <string name="gamespace_all_apps">All Apps</string>
     <string name="gamespace_boot_link">Linking to the ArcZenith daemon</string>
