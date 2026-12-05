@@ -78,6 +78,7 @@ STATE=$(getprop sys.azenith.state)
 [ -f "$MODDIR/ramd/debloat_boot.sh" ] && sh "$MODDIR/ramd/debloat_boot.sh" >/dev/null 2>&1 &
 # Boot notification: one message, tagged AZenith (opt-out: /data/local/tmp/vixun/no_boot_notify)
 [ -f "$MODDIR/ramd/notify_boot.sh" ] && sh "$MODDIR/ramd/notify_boot.sh" >/dev/null 2>&1 &
+[ -f "$MODDIR/ramd/compile_apps.sh" ] && sh "$MODDIR/ramd/compile_apps.sh" >/dev/null 2>&1 &
 
 # Exec Binder Companion Daemon
 "$BIN_MON"
