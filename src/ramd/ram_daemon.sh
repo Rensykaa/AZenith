@@ -389,7 +389,7 @@ protected() {
     case "$1" in
         android|com.android.systemui|com.android.phone|com.android.settings|com.android.providers*|\
         com.google.android.gms*|com.google.android.gsf*|*inputmethod*|*keyboard*|*launcher*|*Launcher*|\
-        *dialer*|*telecom*|*axeron*|*shizuku*) return 0 ;;
+        *dialer*|*telecom*|*axeron*|*shizuku*|zx.azenith*) return 0 ;;
     esac
     case "$1" in
         com.topjohnwu.magisk*|*magisk*|*kernelsu*|*ksunext*|*sukisu*|*apatch*|*lsposed*|*shizuku*|*dhizuku*|\
